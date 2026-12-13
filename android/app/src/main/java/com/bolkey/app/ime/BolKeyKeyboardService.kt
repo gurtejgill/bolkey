@@ -227,7 +227,7 @@ class BolKeyKeyboardService : InputMethodService() {
         bar.addView(modeBar)
 
         layoutToggleBtn = TextView(this).apply {
-            text = if (currentLayout == KeyboardLayout.VOICE_FIRST) "⌨" else "🎙"
+            text = if (currentLayout == KeyboardLayout.VOICE_FIRST) "⌨" else "〰"
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(palette.textPrimary)
@@ -331,7 +331,7 @@ class BolKeyKeyboardService : InputMethodService() {
         voicePromptText = null
 
         val isVoiceFirst = currentLayout == KeyboardLayout.VOICE_FIRST
-        layoutToggleBtn.text = if (isVoiceFirst) "⌨" else "🎙"
+        layoutToggleBtn.text = if (isVoiceFirst) "⌨" else "〰"
         topMicButton.visibility = if (isVoiceFirst) View.GONE else View.VISIBLE
 
         if (isVoiceFirst) {
@@ -417,11 +417,11 @@ class BolKeyKeyboardService : InputMethodService() {
         container.addView(
             rowOf(
                 listOf(
-                    punctKey(","),
-                    spaceKey(3.2f),
-                    punctKey("."),
-                    deleteKey(1.3f),
-                    funcKey("⏎", 1.3f) { onEnter() },
+                    punctKey(",", 0.7f),
+                    spaceKey(4.8f),
+                    punctKey(".", 0.7f),
+                    deleteKey(1.1f),
+                    funcKey("⏎", 1.1f) { onEnter() },
                 ),
             ),
         )
@@ -469,18 +469,18 @@ class BolKeyKeyboardService : InputMethodService() {
         keys.addView(
             rowOf(
                 listOf(
-                    funcKey(if (symbolsMode) "ABC" else "?123", 1.5f) {
+                    funcKey(if (symbolsMode) "ABC" else "?123", 1.2f) {
                         symbolsMode = !symbolsMode
                         renderBody()
                     },
-                    punctKey(","),
-                    funcKey("☺", 1f) {
+                    punctKey(",", 0.7f),
+                    funcKey("☺", 0.85f) {
                         emojiMode = true
                         renderBody()
                     },
-                    spaceKey(4f),
-                    punctKey("."),
-                    funcKey("⏎", 1.5f) { onEnter() },
+                    spaceKey(4.6f),
+                    punctKey(".", 0.7f),
+                    funcKey("⏎", 1.2f) { onEnter() },
                 ),
             ),
         )
@@ -800,8 +800,8 @@ class BolKeyKeyboardService : InputMethodService() {
         )
     }
 
-    private fun punctKey(ch: String): View =
-        cell(ch, 1f, palette.keyChar, palette.textPrimary, onTap = { commit(ch) })
+    private fun punctKey(ch: String, weight: Float = 1f): View =
+        cell(ch, weight, palette.keyChar, palette.textPrimary, onTap = { commit(ch) })
 
     private fun emojiKey(e: String): View =
         cell(e, 1f, palette.keyChar, palette.textPrimary, textSizeSp = 20f, onTap = { commit(e) })

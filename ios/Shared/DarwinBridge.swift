@@ -13,6 +13,7 @@ enum DarwinBridge {
         case startEnglish = "com.bolkey.bg.start.english"
         case stop = "com.bolkey.bg.stop"
         case cancel = "com.bolkey.bg.cancel"
+        case disarm = "com.bolkey.bg.disarm"
         case stateListening = "com.bolkey.bg.state.listening"
         case stateTranscribing = "com.bolkey.bg.state.transcribing"
         case stateReady = "com.bolkey.bg.state.ready"

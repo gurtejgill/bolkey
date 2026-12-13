@@ -219,7 +219,7 @@ object GurmukhiToPinglish {
         "ਰਹੀ" to "rahi",
         "ਰਹੇ" to "rahe",
         "ਕਿਹਾ" to "keha",
-        "ਗਿਆ" to "gaya",
+        "ਗਿਆ" to "gya",
         "ਗਈ" to "gayi",
         "ਗਏ" to "gaye",
         "ਆਇਆ" to "aaya",
@@ -288,6 +288,55 @@ object GurmukhiToPinglish {
         "ਵੱਡਾ" to "vadda",
         "ਛੋਟਾ" to "chhota",
         "ਪੱਕਾ" to "pakka",
+        // Everyday English loanwords spoken in Punjabi (preserves standard English spelling)
+        "ਇਮਪ੍ਰੈੱਸ" to "impress", "ਇਮਪ੍ਰੈਸ" to "impress", "ਇੰਪ੍ਰੈੱਸ" to "impress", "ਇੰਪ੍ਰੈਸ" to "impress",
+        "ਇਮਪ੍ਰੈੱਸਡ" to "impressed", "ਇੰਪ੍ਰੈੱਸਡ" to "impressed",
+        "ਮੈਸੇਜ" to "message", "ਆਫ਼ਿਸ" to "office", "ਆਫਿਸ" to "office", "ਮੀਟਿੰਗ" to "meeting",
+        "ਕਾਲ" to "call", "ਪਲੀਜ਼" to "please", "ਪਲੀਜ" to "please", "ਸੌਰੀ" to "sorry", "ਸੋਰੀ" to "sorry",
+        "ਥੈਂਕਸ" to "thanks", "ਓਕੇ" to "okay", "ਪ੍ਰੌਬਲਮ" to "problem", "ਪ੍ਰੋਬਲਮ" to "problem",
+        "ਪ੍ਰੋਜੈਕਟ" to "project", "ਅਪਡੇਟ" to "update", "ਐਪ" to "app", "ਕੀਬੋਰਡ" to "keyboard",
+        "ਵੀਡੀਓ" to "video", "ਫ਼ੋਟੋ" to "photo", "ਫੋਟੋ" to "photo", "ਗੂਗਲ" to "Google",
+        "ਵਟਸਐਪ" to "WhatsApp", "ਵੱਟਸਐਪ" to "WhatsApp", "ਆਈਫ਼ੋਨ" to "iPhone", "ਆਈਫੋਨ" to "iPhone",
+        "ਐਂਡਰਾਇਡ" to "Android", "ਇੰਟਰਨੈੱਟ" to "internet", "ਲੈਪਟਾਪ" to "laptop", "ਕੰਪਿਊਟਰ" to "computer",
+        "ਕੈਮਰਾ" to "camera", "ਬੈਟਰੀ" to "battery", "ਚਾਰਜਰ" to "charger",
+        "ਸੈਟਿੰਗ" to "setting", "ਸੈਟਿੰਗਜ਼" to "settings", "ਡਾਊਨਲੋਡ" to "download", "ਇੰਸਟਾਲ" to "install",
+        "ਡਿਲੀਟ" to "delete", "ਕੈਂਸਲ" to "cancel", "ਕਨਫ਼ਰਮ" to "confirm", "ਕਨਫਰਮ" to "confirm",
+        "ਪੇਮੈਂਟ" to "payment", "ਅਕਾਊਂਟ" to "account", "ਪਾਸਵਰਡ" to "password", "ਨੰਬਰ" to "number",
+        "ਐਡਰੈੱਸ" to "address", "ਐਡਰੈਸ" to "address", "ਲੋਕੇਸ਼ਨ" to "location", "ਆਰਡਰ" to "order",
+        "ਸ਼ਾਪਿੰਗ" to "shopping", "ਆਨਲਾਈਨ" to "online", "ਵੈੱਬਸਾਈਟ" to "website", "ਈਮੇਲ" to "email",
+        "ਵੌਇਸ" to "voice", "ਮਾਈਕ" to "mic", "ਟਿਕਟ" to "ticket", "ਹੋਟਲ" to "hotel",
+        "ਏਅਰਪੋਰਟ" to "airport", "ਫਲਾਈਟ" to "flight", "ਡਾਕਟਰ" to "doctor", "ਕਾਲਜ" to "college",
+        "ਯੂਨੀਵਰਸਿਟੀ" to "university", "ਪਾਰਟੀ" to "party", "ਬਰਥਡੇ" to "birthday",
+        "ਪਰਫ਼ੈਕਟ" to "perfect", "ਪਰਫੈਕਟ" to "perfect", "ਆਸਮ" to "awesome", "ਅਮੇਜ਼ਿੰਗ" to "amazing",
+        "ਨਾਈਸ" to "nice", "ਕੂਲ" to "cool", "ਗੁੱਡ" to "good", "ਗ੍ਰੇਟ" to "great", "ਬੈਸਟ" to "best",
+        "ਫਾਈਨ" to "fine", "ਬਿਜ਼ੀ" to "busy", "ਬਿਜੀ" to "busy", "ਫ੍ਰੀ" to "free", "ਫ਼੍ਰੀ" to "free",
+        "ਲੇਟ" to "late", "ਫਾਸਟ" to "fast", "ਈਜ਼ੀ" to "easy", "ਈਜੀ" to "easy", "ਸਿੰਪਲ" to "simple",
+        "ਕਲੀਅਰ" to "clear", "ਸ਼ਿਓਰ" to "sure", "ਰਾਈਟ" to "right", "ਰੌਂਗ" to "wrong", "ਮੇਬੀ" to "maybe",
+        "ਐਕਚੁਅਲੀ" to "actually", "ਬੇਸਿਕਲੀ" to "basically", "ਸੀਰੀਅਸਲੀ" to "seriously",
+        "ਐਗਜ਼ੈਕਟਲੀ" to "exactly", "ਡੈਫੀਨੇਟਲੀ" to "definitely",
+        "ਇੰਪੋਰਟੈਂਟ" to "important", "ਇੰਪੌਰਟੈਂਟ" to "important", "ਡਿਫਰੈਂਟ" to "different",
+        "ਆਲਰੇਡੀ" to "already", "ਰੈਡੀ" to "ready", "ਚੈੱਕ" to "check", "ਚੈਕ" to "check",
+        "ਸੈਂਡ" to "send", "ਵਰਕ" to "work", "ਵੀਕਐਂਡ" to "weekend",
+        "ਫ੍ਰੈਂਡ" to "friend", "ਫ਼੍ਰੈਂਡ" to "friend", "ਫੈਮਿਲੀ" to "family", "ਫ਼ੈਮਿਲੀ" to "family",
+        "ਡਿਨਰ" to "dinner", "ਲੰਚ" to "lunch", "ਕੌਫ਼ੀ" to "coffee", "ਮੂਵੀ" to "movie",
+        "ਮਿਊਜ਼ਿਕ" to "music", "ਟ੍ਰੈਫਿਕ" to "traffic", "ਡਰਾਈਵਿੰਗ" to "driving",
+        "ਜੌਬ" to "job", "ਇੰਟਰਵਿਊ" to "interview", "ਕੰਪਨੀ" to "company", "ਮੈਨੇਜਰ" to "manager",
+        "ਟੀਮ" to "team", "ਪਲਾਨ" to "plan", "ਆਈਡੀਆ" to "idea", "ਪ੍ਰਾਈਸ" to "price",
+        "ਬਿੱਲ" to "bill", "ਬੈਂਕ" to "bank", "ਬ੍ਰੋ" to "bro", "ਹੈਲੋ" to "hello", "ਬਾਏ" to "bye",
+        "ਯੈੱਸ" to "yes", "ਯੈਸ" to "yes", "ਸਪੈਸ਼ਲ" to "special", "ਨਾਰਮਲ" to "normal",
+        "ਫਾਈਨਲ" to "final", "ਲੋਕਲ" to "local", "ਪਬਲਿਕ" to "public", "ਪ੍ਰਾਈਵੇਟ" to "private",
+        "ਪਰਸਨਲ" to "personal", "ਸਪੋਰਟ" to "support", "ਫੀਡਬੈਕ" to "feedback",
+        "ਇੰਟਰੈਸਟਿੰਗ" to "interesting", "ਐਕਸਾਈਟਡ" to "excited", "ਹੈਪੀ" to "happy",
+        "ਕਨਫਿਊਜ਼" to "confused", "ਸਰਪ੍ਰਾਈਜ਼" to "surprise", "ਪ੍ਰਾਊਡ" to "proud",
+        "ਕੰਫਰਟੇਬਲ" to "comfortable", "ਪੌਸੀਬਲ" to "possible", "ਅਵੇਲੇਬਲ" to "available",
+        "ਟੈਸਟ" to "test", "ਫਿਕਸ" to "fix", "ਸ਼ੇਅਰ" to "share", "ਸੇਵ" to "save",
+        "ਕਾਪੀ" to "copy", "ਪੇਸਟ" to "paste", "ਐਡਿਟ" to "edit", "ਸਟਾਰਟ" to "start",
+        "ਸਟਾਪ" to "stop", "ਸਟੌਪ" to "stop", "ਵੇਟ" to "wait", "ਹੈਲਪ" to "help",
+        "ਟਰਾਈ" to "try", "ਟ੍ਰਾਈ" to "try", "ਯੂਜ਼" to "use", "ਯੂਜ" to "use",
+        "ਪਲੇ" to "play", "ਰਨ" to "run", "ਓਪਨ" to "open", "ਕਲੋਜ਼" to "close",
+        "ਚੇਂਜ" to "change", "ਮੂਵ" to "move", "ਕਲੀਨ" to "clean", "ਸਮਾਰਟ" to "smart",
+        "ਕੁਇੱਕ" to "quick", "ਰਿਪਲਾਈ" to "reply", "ਚੈਟ" to "chat", "ਟੈਕਸਟ" to "text",
+        "ਇੰਗਲਿਸ਼" to "English", "ਹਿੰਦੀ" to "Hindi", "ਪਿੰਗਲਿਸ਼" to "Pinglish",
     ).mapKeys { normalizeNukta(it.key) }
 
     private data class Unit(
@@ -343,8 +392,37 @@ object GurmukhiToPinglish {
         return out.toString()
     }
 
+    private val ROMANIZED_ENGLISH_FIXES: Map<String, String> = mapOf(
+        "imapraiss" to "impress", "impraiss" to "impress", "imapres" to "impress", "impres" to "impress", "imprais" to "impress",
+        "imapraissd" to "impressed", "impraissd" to "impressed", "imapresd" to "impressed",
+        "maisaij" to "message", "maisej" to "message", "mesej" to "message",
+        "praulablam" to "problem", "problam" to "problem", "praublam" to "problem",
+        "aupadet" to "update", "apdet" to "update",
+        "kibord" to "keyboard", "intarnait" to "internet", "intarnet" to "internet",
+        "importaint" to "important", "impaaurtaint" to "important",
+        "difraint" to "different", "difrent" to "different",
+        "ekchuali" to "actually", "aikchuali" to "actually",
+        "besikali" to "basically", "siriasli" to "seriously", "definetli" to "definitely",
+        "parfaikt" to "perfect", "parfekt" to "perfect", "amezing" to "amazing",
+        "raidi" to "ready", "chaik" to "check", "saind" to "send",
+        "fraind" to "friend", "faimili" to "family", "traifik" to "traffic",
+        "sarpraiz" to "surprise", "kamfartebal" to "comfortable", "avelebal" to "available",
+        "intaraisting" to "interesting", "eksaited" to "excited", "aiksaited" to "excited",
+        "kanfiuz" to "confused", "kainsal" to "cancel", "daunlod" to "download",
+        "saiting" to "setting", "saitings" to "settings", "saitingz" to "settings",
+    )
+
     private fun normalizeNukta(word: String): String =
         word
+            .replace("\u0A72\u0A3F", "\u0A07") // ੲ + ਿ -> ਇ
+            .replace("\u0A72\u0A40", "\u0A08") // ੲ + ੀ -> ਈ
+            .replace("\u0A72\u0A47", "\u0A0F") // ੲ + ੇ -> ਏ
+            .replace("\u0A73\u0A41", "\u0A09") // ੳ + ੁ -> ਉ
+            .replace("\u0A73\u0A42", "\u0A0A") // ੳ + ੂ -> ਊ
+            .replace("\u0A73\u0A4B", "\u0A13") // ੳ + ੋ -> ਓ
+            .replace("\u0A05\u0A3E", "\u0A06") // ਅ + ਾ -> ਆ
+            .replace("\u0A05\u0A48", "\u0A10") // ਅ + ੈ -> ਐ
+            .replace("\u0A05\u0A4C", "\u0A14") // ਅ + ੌ -> ਔ
             .replace("\u0A38\u0A3C", "\u0A36") // ਸ਼
             .replace("\u0A16\u0A3C", "\u0A59") // ਖ਼
             .replace("\u0A17\u0A3C", "\u0A5A") // ਗ਼
@@ -488,7 +566,7 @@ object GurmukhiToPinglish {
                 idx > firstVowelIdx &&
                 prev.vowel.isNotEmpty() &&
                 !prev.hasVirama &&
-                next.vowel.isNotEmpty()
+                (next.vowel.isNotEmpty() || next.hasVirama)
             ) {
                 cur.vowel = ""
             }
@@ -500,7 +578,8 @@ object GurmukhiToPinglish {
             sb.append(u.vowel)
             sb.append(u.nasal)
         }
-        return sb.toString()
+        val raw = sb.toString()
+        return ROMANIZED_ENGLISH_FIXES[raw] ?: raw
     }
 
     private fun geminate(cons: String): String = when {

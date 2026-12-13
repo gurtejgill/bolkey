@@ -1,26 +1,86 @@
 import AVFoundation
 import SwiftUI
 
-/// Claude-inspired calm handoff dictation overlay launched via `bolkey://dictate`.
+/// Clear handoff sheet launched via `bolkey://dictate?mode=...&arm=1`.
+/// Immediately arms the background microphone session (~150ms) and shows an unmistakable
+/// green "Mic Ready" banner so the user never swipes back before the mic is active.
 struct DictationSheetView: View {
     @EnvironmentObject private var modelManager: ModelManager
+    @ObservedObject private var bgSession = BackgroundDictationSession.shared
     @Environment(\.dismiss) private var dismiss
     @Binding var mode: DictationMode
 
     @State private var isRecording = false
     @State private var isTranscribing = false
     @State private var transcript = ""
-    @State private var status = "Starting mic…"
+    @State private var status = ""
+    @State private var micDenied = false
     @State private var rmsLevel: Float = 0
 
     @StateObject private var recorder = AudioRecorder()
 
     var body: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 20) {
             Capsule()
                 .fill(BolKeyTheme.border)
                 .frame(width: 40, height: 5)
                 .padding(.top, 12)
+
+            // Top guidance banner when background mic is armed
+            if bgSession.isArmed && !isRecording && !isTranscribing {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title2)
+                        .foregroundColor(.green)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Mic Ready")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(BolKeyTheme.textPrimary)
+                        Text("Go back to your app to dictate.")
+                            .font(.caption)
+                            .foregroundColor(BolKeyTheme.textSecondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+                .background(BolKeyTheme.bgSurface)
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.green.opacity(0.45), lineWidth: 1.2))
+                .cornerRadius(14)
+                .padding(.horizontal)
+            } else if let err = bgSession.armError, !isRecording && !isTranscribing {
+                HStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(BolKeyTheme.recording)
+                    Text(err)
+                        .font(.caption)
+                        .foregroundColor(BolKeyTheme.textSecondary)
+                    Spacer()
+                    Button("Retry") {
+                        armForKeyboard()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(BolKeyTheme.accent)
+                }
+                .padding(14)
+                .background(BolKeyTheme.bgSurface)
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(BolKeyTheme.border, lineWidth: 1))
+                .cornerRadius(14)
+                .padding(.horizontal)
+            } else if !isRecording && !isTranscribing && !micDenied {
+                HStack(spacing: 12) {
+                    ProgressView()
+                        .tint(BolKeyTheme.accent)
+                    Text("Starting mic…")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundColor(BolKeyTheme.textPrimary)
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+                .background(BolKeyTheme.bgSurface)
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(BolKeyTheme.border, lineWidth: 1))
+                .cornerRadius(14)
+                .padding(.horizontal)
+            }
 
             HStack(spacing: 4) {
                 ForEach(DictationMode.allCases) { m in
@@ -62,11 +122,11 @@ struct DictationSheetView: View {
                     if isRecording {
                         stopAndTranscribe()
                     } else if !isTranscribing {
-                        startListening()
+                        startInAppListening()
                     }
                 }
 
-            Text(status)
+            Text(status.isEmpty ? (bgSession.isArmed ? "Or tap mic to dictate right here" : "Preparing microphone…") : status)
                 .font(BolKeyTheme.serif(16))
                 .foregroundColor(BolKeyTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -82,18 +142,12 @@ struct DictationSheetView: View {
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(BolKeyTheme.border, lineWidth: 1))
                     .cornerRadius(16)
                     .padding(.horizontal)
-
-                Text("Ready — swipe back to your app. Next taps on 🎤 will dictate directly on the keyboard without leaving your app.")
-                    .font(.caption)
-                    .foregroundColor(BolKeyTheme.accent)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
             }
 
             Spacer()
 
-            Button("Done") {
-                recorder.cancel()
+            Button("Close") {
+                if isRecording { recorder.cancel() }
                 dismiss()
             }
             .font(.subheadline.weight(.medium))
@@ -101,11 +155,16 @@ struct DictationSheetView: View {
             .padding(.bottom, 18)
         }
         .background(BolKeyTheme.bgPrimary.ignoresSafeArea())
-        .onAppear { startListening() }
-        .onDisappear { recorder.cancel() }
+        .onAppear { armForKeyboard() }
+        .onDisappear {
+            if isRecording {
+                recorder.cancel()
+                BackgroundDictationSession.shared.arm()
+            }
+        }
     }
 
-    private func startListening() {
+    private func armForKeyboard() {
         guard modelManager.resolveInstalledModel(for: mode) != nil else {
             status = "Download a \(mode.shortLabel) model in BolKey first."
             return
@@ -113,6 +172,25 @@ struct DictationSheetView: View {
         AVAudioSession.sharedInstance().requestRecordPermission { granted in
             DispatchQueue.main.async {
                 guard granted else {
+                    micDenied = true
+                    status = "Allow microphone access in iPhone Settings."
+                    return
+                }
+                micDenied = false
+                BackgroundDictationSession.shared.arm()
+            }
+        }
+    }
+
+    private func startInAppListening() {
+        guard modelManager.resolveInstalledModel(for: mode) != nil else {
+            status = "Download a \(mode.shortLabel) model in BolKey first."
+            return
+        }
+        AVAudioSession.sharedInstance().requestRecordPermission { granted in
+            DispatchQueue.main.async {
+                guard granted else {
+                    micDenied = true
                     status = "Allow microphone access in iPhone Settings."
                     return
                 }
@@ -143,7 +221,7 @@ struct DictationSheetView: View {
         let samples = recorder.stopAndCollect()
         BackgroundDictationSession.shared.arm()
         guard let spec = modelManager.resolveInstalledModel(for: mode), samples.count >= 4_000 else {
-            status = "Tap mic to speak"
+            status = ""
             return
         }
         isTranscribing = true
@@ -163,7 +241,7 @@ struct DictationSheetView: View {
                 if !res.text.isEmpty {
                     transcript = res.text
                     SharedStore.publishDictation(res.text)
-                    status = "Done offline (\(res.inferenceMs) ms)"
+                    status = "Done offline (\(res.inferenceMs) ms) — swipe back to insert"
                 } else {
                     status = "No speech detected — tap mic to retry"
                 }

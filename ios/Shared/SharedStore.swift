@@ -1,5 +1,4 @@
 import Foundation
-import UIKit
 
 enum KeyboardLayout: String, CaseIterable, Identifiable {
     case voiceFirst = "voice_first"
@@ -15,9 +14,8 @@ enum KeyboardLayout: String, CaseIterable, Identifiable {
     }
 }
 
-/// Shared state bridge between the BolKey host app and the BolKeyKeyboard extension.
-/// Uses App Group UserDefaults when provisioned, and mirrors the latest dictation to
-/// UIPasteboard as a zero-provisioning fallback.
+/// Shared state bridge between the BolKey host app and the BolKeyKeyboard extension
+/// backed by App Group UserDefaults when provisioned (with local loopback IPC for transcripts).
 enum SharedStore {
     static let appGroupId = "group.com.gurtejgill.bolkey.shared"
 
@@ -67,12 +65,9 @@ enum SharedStore {
         defaults.set(id, forKey: "\(keyModelPrefix)\(mode.rawValue)")
     }
 
-    static func publishDictation(_ text: String, mirrorToPasteboard: Bool = true) {
+    static func publishDictation(_ text: String) {
         defaults.set(text, forKey: keyPendingText)
         defaults.set(Date().timeIntervalSince1970, forKey: keyPendingTimestamp)
-        if mirrorToPasteboard {
-            UIPasteboard.general.string = text
-        }
     }
 
     /// Consumes a fresh dictation (< 90s old) written by the host app into App Group for automatic insertion.
@@ -89,18 +84,12 @@ enum SharedStore {
             defaults.removeObject(forKey: keyPendingText)
             return text
         }
-        if let clip = UIPasteboard.general.string, !clip.isEmpty {
-            return clip
-        }
         return nil
     }
 
     static func peekPendingDictation() -> String? {
         if let text = defaults.string(forKey: keyPendingText), !text.isEmpty {
             return text
-        }
-        if let clip = UIPasteboard.general.string, !clip.isEmpty {
-            return clip
         }
         return nil
     }

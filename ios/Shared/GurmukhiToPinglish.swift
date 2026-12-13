@@ -114,7 +114,7 @@ enum GurmukhiToPinglish {
         "ਫੇਰ": "fer", "ਫਿਰ": "fir", "ਪਹਿਲਾਂ": "pehlan", "ਬਾਅਦ": "baad", "ਵੇਲੇ": "vele",
         "ਸਵੇਰੇ": "savere", "ਦੁਪਹਿਰ": "dupehar", "ਸ਼ਾਮ": "shaam", "ਰਾਤ": "raat", "ਟਾਈਮ": "time",
         "ਰਿਹਾ": "reha", "ਰਹੀ": "rahi", "ਰਹੇ": "rahe", "ਕਿਹਾ": "keha",
-        "ਗਿਆ": "gaya", "ਗਈ": "gayi", "ਗਏ": "gaye", "ਆਇਆ": "aaya", "ਆਈ": "aayi", "ਆਏ": "aaye",
+        "ਗਿਆ": "gya", "ਗਈ": "gayi", "ਗਏ": "gaye", "ਆਇਆ": "aaya", "ਆਈ": "aayi", "ਆਏ": "aaye",
         "ਹੋਇਆ": "hoya", "ਹੋਈ": "hoyi", "ਹੋਏ": "hoye", "ਕੀਤਾ": "kita", "ਕੀਤੀ": "kiti", "ਕੀਤੇ": "kite",
         "ਕਰਨਾ": "karna", "ਜਾਣਾ": "jana", "ਆਉਣਾ": "auna", "ਖਾਣਾ": "khana", "ਪੀਣਾ": "peena",
         "ਸੌਣਾ": "sauna", "ਵੇਖਣਾ": "vekhna", "ਦੇਖਣਾ": "dekhna", "ਦੱਸ": "dass", "ਦੱਸੋ": "dasso",
@@ -128,6 +128,55 @@ enum GurmukhiToPinglish {
         "ਰੋਟੀ": "roti", "ਪੈਸੇ": "paise", "ਗੱਡੀ": "gaddi", "ਫੋਨ": "phone", "ਫ਼ੋਨ": "phone",
         "ਸਕੂਲ": "school", "ਦਫ਼ਤਰ": "daftar", "ਪਿਆਰ": "pyaar", "ਦਿਲ": "dil",
         "ਕੁੜੀ": "kudi", "ਮੁੰਡਾ": "munda", "ਵੱਡਾ": "vadda", "ਛੋਟਾ": "chhota", "ਪੱਕਾ": "pakka",
+        // Everyday English loanwords spoken in Punjabi (preserves standard English spelling)
+        "ਇਮਪ੍ਰੈੱਸ": "impress", "ਇਮਪ੍ਰੈਸ": "impress", "ਇੰਪ੍ਰੈੱਸ": "impress", "ਇੰਪ੍ਰੈਸ": "impress",
+        "ਇਮਪ੍ਰੈੱਸਡ": "impressed", "ਇੰਪ੍ਰੈੱਸਡ": "impressed",
+        "ਮੈਸੇਜ": "message", "ਆਫ਼ਿਸ": "office", "ਆਫਿਸ": "office", "ਮੀਟਿੰਗ": "meeting",
+        "ਕਾਲ": "call", "ਪਲੀਜ਼": "please", "ਪਲੀਜ": "please", "ਸੌਰੀ": "sorry", "ਸੋਰੀ": "sorry",
+        "ਥੈਂਕਸ": "thanks", "ਓਕੇ": "okay", "ਪ੍ਰੌਬਲਮ": "problem", "ਪ੍ਰੋਬਲਮ": "problem",
+        "ਪ੍ਰੋਜੈਕਟ": "project", "ਅਪਡੇਟ": "update", "ਐਪ": "app", "ਕੀਬੋਰਡ": "keyboard",
+        "ਵੀਡੀਓ": "video", "ਫ਼ੋਟੋ": "photo", "ਫੋਟੋ": "photo", "ਗੂਗਲ": "Google",
+        "ਵਟਸਐਪ": "WhatsApp", "ਵੱਟਸਐਪ": "WhatsApp", "ਆਈਫ਼ੋਨ": "iPhone", "ਆਈਫੋਨ": "iPhone",
+        "ਐਂਡਰਾਇਡ": "Android", "ਇੰਟਰਨੈੱਟ": "internet", "ਲੈਪਟਾਪ": "laptop", "ਕੰਪਿਊਟਰ": "computer",
+        "ਕੈਮਰਾ": "camera", "ਬੈਟਰੀ": "battery", "ਚਾਰਜਰ": "charger",
+        "ਸੈਟਿੰਗ": "setting", "ਸੈਟਿੰਗਜ਼": "settings", "ਡਾਊਨਲੋਡ": "download", "ਇੰਸਟਾਲ": "install",
+        "ਡਿਲੀਟ": "delete", "ਕੈਂਸਲ": "cancel", "ਕਨਫ਼ਰਮ": "confirm", "ਕਨਫਰਮ": "confirm",
+        "ਪੇਮੈਂਟ": "payment", "ਅਕਾਊਂਟ": "account", "ਪਾਸਵਰਡ": "password", "ਨੰਬਰ": "number",
+        "ਐਡਰੈੱਸ": "address", "ਐਡਰੈਸ": "address", "ਲੋਕੇਸ਼ਨ": "location", "ਆਰਡਰ": "order",
+        "ਸ਼ਾਪਿੰਗ": "shopping", "ਆਨਲਾਈਨ": "online", "ਵੈੱਬਸਾਈਟ": "website", "ਈਮੇਲ": "email",
+        "ਵੌਇਸ": "voice", "ਮਾਈਕ": "mic", "ਟਿਕਟ": "ticket", "ਹੋਟਲ": "hotel",
+        "ਏਅਰਪੋਰਟ": "airport", "ਫਲਾਈਟ": "flight", "ਡਾਕਟਰ": "doctor", "ਕਾਲਜ": "college",
+        "ਯੂਨੀਵਰਸਿਟੀ": "university", "ਪਾਰਟੀ": "party", "ਬਰਥਡੇ": "birthday",
+        "ਪਰਫ਼ੈਕਟ": "perfect", "ਪਰਫੈਕਟ": "perfect", "ਆਸਮ": "awesome", "ਅਮੇਜ਼ਿੰਗ": "amazing",
+        "ਨਾਈਸ": "nice", "ਕੂਲ": "cool", "ਗੁੱਡ": "good", "ਗ੍ਰੇਟ": "great", "ਬੈਸਟ": "best",
+        "ਫਾਈਨ": "fine", "ਬਿਜ਼ੀ": "busy", "ਬਿਜੀ": "busy", "ਫ੍ਰੀ": "free", "ਫ਼੍ਰੀ": "free",
+        "ਲੇਟ": "late", "ਫਾਸਟ": "fast", "ਈਜ਼ੀ": "easy", "ਈਜੀ": "easy", "ਸਿੰਪਲ": "simple",
+        "ਕਲੀਅਰ": "clear", "ਸ਼ਿਓਰ": "sure", "ਰਾਈਟ": "right", "ਰੌਂਗ": "wrong", "ਮੇਬੀ": "maybe",
+        "ਐਕਚੁਅਲੀ": "actually", "ਬੇਸਿਕਲੀ": "basically", "ਸੀਰੀਅਸਲੀ": "seriously",
+        "ਐਗਜ਼ੈਕਟਲੀ": "exactly", "ਡੈਫੀਨੇਟਲੀ": "definitely",
+        "ਇੰਪੋਰਟੈਂਟ": "important", "ਇੰਪੌਰਟੈਂਟ": "important", "ਡਿਫਰੈਂਟ": "different",
+        "ਆਲਰੇਡੀ": "already", "ਰੈਡੀ": "ready", "ਚੈੱਕ": "check", "ਚੈਕ": "check",
+        "ਸੈਂਡ": "send", "ਵਰਕ": "work", "ਵੀਕਐਂਡ": "weekend",
+        "ਫ੍ਰੈਂਡ": "friend", "ਫ਼੍ਰੈਂਡ": "friend", "ਫੈਮਿਲੀ": "family", "ਫ਼ੈਮਿਲੀ": "family",
+        "ਡਿਨਰ": "dinner", "ਲੰਚ": "lunch", "ਕੌਫ਼ੀ": "coffee", "ਮੂਵੀ": "movie",
+        "ਮਿਊਜ਼ਿਕ": "music", "ਟ੍ਰੈਫਿਕ": "traffic", "ਡਰਾਈਵਿੰਗ": "driving",
+        "ਜੌਬ": "job", "ਇੰਟਰਵਿਊ": "interview", "ਕੰਪਨੀ": "company", "ਮੈਨੇਜਰ": "manager",
+        "ਟੀਮ": "team", "ਪਲਾਨ": "plan", "ਆਈਡੀਆ": "idea", "ਪ੍ਰਾਈਸ": "price",
+        "ਬਿੱਲ": "bill", "ਬੈਂਕ": "bank", "ਬ੍ਰੋ": "bro", "ਹੈਲੋ": "hello", "ਬਾਏ": "bye",
+        "ਯੈੱਸ": "yes", "ਯੈਸ": "yes", "ਸਪੈਸ਼ਲ": "special", "ਨਾਰਮਲ": "normal",
+        "ਫਾਈਨਲ": "final", "ਲੋਕਲ": "local", "ਪਬਲਿਕ": "public", "ਪ੍ਰਾਈਵੇਟ": "private",
+        "ਪਰਸਨਲ": "personal", "ਸਪੋਰਟ": "support", "ਫੀਡਬੈਕ": "feedback",
+        "ਇੰਟਰੈਸਟਿੰਗ": "interesting", "ਐਕਸਾਈਟਡ": "excited", "ਹੈਪੀ": "happy",
+        "ਕਨਫਿਊਜ਼": "confused", "ਸਰਪ੍ਰਾਈਜ਼": "surprise", "ਪ੍ਰਾਊਡ": "proud",
+        "ਕੰਫਰਟੇਬਲ": "comfortable", "ਪੌਸੀਬਲ": "possible", "ਅਵੇਲੇਬਲ": "available",
+        "ਟੈਸਟ": "test", "ਫਿਕਸ": "fix", "ਸ਼ੇਅਰ": "share", "ਸੇਵ": "save",
+        "ਕਾਪੀ": "copy", "ਪੇਸਟ": "paste", "ਐਡਿਟ": "edit", "ਸਟਾਰਟ": "start",
+        "ਸਟਾਪ": "stop", "ਸਟੌਪ": "stop", "ਵੇਟ": "wait", "ਹੈਲਪ": "help",
+        "ਟਰਾਈ": "try", "ਟ੍ਰਾਈ": "try", "ਯੂਜ਼": "use", "ਯੂਜ": "use",
+        "ਪਲੇ": "play", "ਰਨ": "run", "ਓਪਨ": "open", "ਕਲੋਜ਼": "close",
+        "ਚੇਂਜ": "change", "ਮੂਵ": "move", "ਕਲੀਨ": "clean", "ਸਮਾਰਟ": "smart",
+        "ਕੁਇੱਕ": "quick", "ਰਿਪਲਾਈ": "reply", "ਚੈਟ": "chat", "ਟੈਕਸਟ": "text",
+        "ਇੰਗਲਿਸ਼": "English", "ਹਿੰਦੀ": "Hindi", "ਪਿੰਗਲਿਸ਼": "Pinglish",
     ]
 
     private static let normalizedLexicon: [String: String] = Dictionary(
@@ -187,8 +236,39 @@ enum GurmukhiToPinglish {
         return out
     }
 
+    private static let romanizedEnglishFixes: [String: String] = [
+        "imapraiss": "impress", "impraiss": "impress", "imapres": "impress", "impres": "impress", "imprais": "impress",
+        "imapraissd": "impressed", "impraissd": "impressed", "imapresd": "impressed",
+        "maisaij": "message", "maisej": "message", "mesej": "message",
+        "praulablam": "problem", "problam": "problem", "praublam": "problem",
+        "aupadet": "update", "apdet": "update",
+        "kibord": "keyboard", "intarnait": "internet", "intarnet": "internet",
+        "importaint": "important", "impaaurtaint": "important",
+        "difraint": "different", "difrent": "different",
+        "ekchuali": "actually", "aikchuali": "actually",
+        "besikali": "basically", "siriasli": "seriously", "definetli": "definitely",
+        "parfaikt": "perfect", "parfekt": "perfect", "amezing": "amazing",
+        "raidi": "ready", "chaik": "check", "saind": "send",
+        "fraind": "friend", "faimili": "family", "traifik": "traffic",
+        "sarpraiz": "surprise", "kamfartebal": "comfortable", "avelebal": "available",
+        "intaraisting": "interesting", "eksaited": "excited", "aiksaited": "excited",
+        "kanfiuz": "confused", "kainsal": "cancel", "daunlod": "download",
+        "saiting": "setting", "saitings": "settings", "saitingz": "settings",
+    ]
+
     private static func normalizeNukta(_ word: String) -> String {
         word
+            // Normalize decomposed Gurmukhi vowel carriers (e.g. ੲ + ਿ -> ਇ)
+            .replacingOccurrences(of: "\u{0A72}\u{0A3F}", with: "\u{0A07}")
+            .replacingOccurrences(of: "\u{0A72}\u{0A40}", with: "\u{0A08}")
+            .replacingOccurrences(of: "\u{0A72}\u{0A47}", with: "\u{0A0F}")
+            .replacingOccurrences(of: "\u{0A73}\u{0A41}", with: "\u{0A09}")
+            .replacingOccurrences(of: "\u{0A73}\u{0A42}", with: "\u{0A0A}")
+            .replacingOccurrences(of: "\u{0A73}\u{0A4B}", with: "\u{0A13}")
+            .replacingOccurrences(of: "\u{0A05}\u{0A3E}", with: "\u{0A06}")
+            .replacingOccurrences(of: "\u{0A05}\u{0A48}", with: "\u{0A10}")
+            .replacingOccurrences(of: "\u{0A05}\u{0A4C}", with: "\u{0A14}")
+            // Normalize decomposed nukta consonants
             .replacingOccurrences(of: "\u{0A38}\u{0A3C}", with: "\u{0A36}")
             .replacingOccurrences(of: "\u{0A16}\u{0A3C}", with: "\u{0A59}")
             .replacingOccurrences(of: "\u{0A17}\u{0A3C}", with: "\u{0A5A}")
@@ -284,14 +364,15 @@ enum GurmukhiToPinglish {
                     idx > firstVowelIdx &&
                     !prev.vowel.isEmpty &&
                     !prev.hasVirama &&
-                    !next.vowel.isEmpty
+                    (!next.vowel.isEmpty || next.hasVirama)
                 {
                     units[idx].vowel = ""
                 }
             }
         }
 
-        return units.map { "\($0.text)\($0.vowel)\($0.nasal)" }.joined()
+        let raw = units.map { "\($0.text)\($0.vowel)\($0.nasal)" }.joined()
+        return romanizedEnglishFixes[raw] ?? raw
     }
 
     private static func geminate(_ cons: String) -> String {

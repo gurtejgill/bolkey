@@ -51,15 +51,15 @@ data class BolKeyPalette(
         }
     }
 
-    fun keyDrawable(normalFill: Int, radiusPx: Float, strokePx: Int): StateListDrawable =
+    fun keyDrawable(normalFill: Int, radiusPx: Float, strokePx: Int = 0): StateListDrawable =
         StateListDrawable().apply {
             addState(
                 intArrayOf(android.R.attr.state_pressed),
-                rounded(keyPressed, radiusPx, border, strokePx),
+                rounded(keyPressed, radiusPx),
             )
             addState(
                 intArrayOf(),
-                rounded(normalFill, radiusPx, border, strokePx),
+                rounded(normalFill, radiusPx),
             )
         }
 

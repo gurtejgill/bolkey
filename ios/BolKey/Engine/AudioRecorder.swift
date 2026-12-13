@@ -34,30 +34,27 @@ final class AudioRecorder: ObservableObject {
     func start(
         autoSilenceStop: Bool,
         keepSessionActiveOnStop: Bool = false,
-        skipSessionSetup: Bool = false,
         onLevel: @escaping (Float) -> Void,
         onAutoSilence: @escaping () -> Void
     ) throws {
         guard !isRecording else { return }
 
         let session = AVAudioSession.sharedInstance()
-        if !skipSessionSetup {
-            do {
-                var opts: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetooth]
-                if keepSessionActiveOnStop {
-                    opts.insert(.mixWithOthers)
-                }
-                try session.setCategory(
-                    .playAndRecord,
-                    mode: .default,
-                    options: opts
-                )
-            } catch {
-                // Fallback for routes or iOS versions that reject Bluetooth/speaker options.
-                try session.setCategory(.record, mode: .default, options: [])
+        do {
+            var opts: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetooth]
+            if keepSessionActiveOnStop {
+                opts.insert(.mixWithOthers)
             }
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            try session.setCategory(
+                .playAndRecord,
+                mode: .default,
+                options: opts
+            )
+        } catch {
+            // Fallback for routes or iOS versions that reject Bluetooth/speaker options.
+            try session.setCategory(.record, mode: .default, options: [])
         }
+        try session.setActive(true, options: .notifyOthersOnDeactivation)
 
         let freshEngine = AVAudioEngine()
         let input = freshEngine.inputNode
@@ -161,15 +158,19 @@ final class AudioRecorder: ObservableObject {
 
         lock.lock()
         samples.append(contentsOf: slice)
-        if rms >= 0.018 {
+        if rms >= 0.022 {
             heardSpeech = true
             lastVoiceTime = now
         }
         if !didTriggerAutoStop {
-            if now.timeIntervalSince(startTime) >= 60.0 {
+            let elapsed = now.timeIntervalSince(startTime)
+            if elapsed >= 60.0 {
                 didTriggerAutoStop = true
                 shouldAutoStop = true
-            } else if autoSilenceStop && heardSpeech && now.timeIntervalSince(lastVoiceTime) >= 1.5 {
+            } else if autoSilenceStop && heardSpeech && now.timeIntervalSince(lastVoiceTime) >= 3.0 {
+                didTriggerAutoStop = true
+                shouldAutoStop = true
+            } else if autoSilenceStop && !heardSpeech && elapsed >= 5.0 {
                 didTriggerAutoStop = true
                 shouldAutoStop = true
             }

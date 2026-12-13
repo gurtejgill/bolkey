@@ -656,7 +656,7 @@ class MainActivity : AppCompatActivity() {
         prefCard.addView(sectionLabel("DICTATION"))
         prefCard.addView(toggleRow(
             "Auto-stop after pause",
-            "Stops and transcribes automatically after 1.5s of silence",
+            "Stops and transcribes automatically after 3s of silence",
             prefs.autoSilenceStop,
         ) { prefs.autoSilenceStop = it })
         prefCard.addView(toggleRow(
@@ -689,6 +689,33 @@ class MainActivity : AppCompatActivity() {
         })
         kbCard.addView(btnRow)
         root.addView(kbCard)
+        root.addView(spacer(12))
+
+        val feedbackCard = borderedCard()
+        feedbackCard.addView(sectionLabel("FEEDBACK"))
+        feedbackCard.addView(TextView(this).apply {
+            text = "Spotted a Pinglish word that should stay in English, or have a feature idea? Send quick feedback directly—no account or tracking."
+            textSize = 12.5f
+            typeface = palette.sansRegular
+            setTextColor(palette.textSecondary)
+            setPadding(0, dp(4), 0, dp(8))
+        })
+        feedbackCard.addView(subtleButton("Send Feedback / Report a Word") {
+            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = android.net.Uri.parse("mailto:")
+                putExtra(Intent.EXTRA_SUBJECT, "BolKey Android Feedback")
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Mode: ${prefs.activeMode.displayName}\n\nFeedback or word to improve:\n",
+                )
+            }
+            try {
+                startActivity(intent)
+            } catch (_: Throwable) {
+                Toast.makeText(this, "No email app found", Toast.LENGTH_SHORT).show()
+            }
+        })
+        root.addView(feedbackCard)
         root.addView(spacer(12))
 
         val aboutCard = borderedCard()

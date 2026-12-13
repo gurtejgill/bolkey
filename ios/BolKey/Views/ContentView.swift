@@ -7,6 +7,7 @@ import SwiftUI
 /// - Terracotta clay accent (#C15F3C / #D97757) and 1pt warm hairline borders
 struct ContentView: View {
     @EnvironmentObject private var modelManager: ModelManager
+    @ObservedObject private var bgSession = BackgroundDictationSession.shared
     @Binding var activeMode: DictationMode
     @Binding var showKeyboardHandoff: Bool
 
@@ -68,13 +69,30 @@ struct ContentView: View {
                             .font(BolKeyTheme.serif(30, weight: .regular))
                             .foregroundColor(BolKeyTheme.textPrimary)
                         Spacer()
-                        Text("Offline · Private")
-                            .font(.caption.weight(.medium))
-                            .foregroundColor(BolKeyTheme.accent)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(BolKeyTheme.accentSoft)
-                            .clipShape(Capsule())
+                        if bgSession.isArmed {
+                            Button {
+                                bgSession.disarm()
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Circle().fill(Color.green).frame(width: 6, height: 6)
+                                    Text("Mic On · Turn Off")
+                                        .font(.caption.weight(.medium))
+                                }
+                                .foregroundColor(BolKeyTheme.accent)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(BolKeyTheme.accentSoft)
+                                .clipShape(Capsule())
+                            }
+                        } else {
+                            Text("Offline · Private")
+                                .font(.caption.weight(.medium))
+                                .foregroundColor(BolKeyTheme.accent)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(BolKeyTheme.accentSoft)
+                                .clipShape(Capsule())
+                        }
                     }
                     Text("Speak naturally in Pinglish, Punjabi, Hinglish, or English.")
                         .font(.subheadline)
@@ -488,7 +506,7 @@ struct ContentView: View {
                         .font(.caption2.weight(.semibold))
                         .tracking(0.8)
                         .foregroundColor(BolKeyTheme.textMuted)
-                    Toggle("Auto-stop after 1.5s pause", isOn: $autoSilence)
+                    Toggle("Auto-stop after 3s pause", isOn: $autoSilence)
                         .tint(BolKeyTheme.accent)
                         .foregroundColor(BolKeyTheme.textPrimary)
                         .onChange(of: autoSilence) { SharedStore.autoSilenceStop = $0 }
@@ -524,6 +542,37 @@ struct ContentView: View {
                     .padding(.vertical, 10)
                     .background(BolKeyTheme.bgSubtle)
                     .foregroundColor(BolKeyTheme.textPrimary)
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(BolKeyTheme.border, lineWidth: 1))
+                    .cornerRadius(10)
+                }
+                .padding(16)
+                .background(BolKeyTheme.bgSurface)
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(BolKeyTheme.border, lineWidth: 1))
+                .cornerRadius(16)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("FEEDBACK")
+                        .font(.caption2.weight(.semibold))
+                        .tracking(0.8)
+                        .foregroundColor(BolKeyTheme.textMuted)
+                    Text("Spotted a Pinglish word that should stay in English, or have a feature idea? Send quick feedback directly—no account or tracking.")
+                        .font(.caption)
+                        .foregroundColor(BolKeyTheme.textSecondary)
+                    Button("Send Feedback / Report a Word") {
+                        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+                        let subject = "BolKey iOS v\(version) Feedback"
+                            .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "BolKey%20Feedback"
+                        let body = "Mode: \(activeMode.displayName)\n\nFeedback or word to improve:\n"
+                            .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+                        if let url = URL(string: "mailto:?subject=\(subject)&body=\(body)") {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(BolKeyTheme.bgSubtle)
+                    .foregroundColor(BolKeyTheme.accent)
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(BolKeyTheme.border, lineWidth: 1))
                     .cornerRadius(10)
                 }

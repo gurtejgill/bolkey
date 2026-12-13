@@ -73,15 +73,19 @@ private final class BackgroundAudioCaptureBuffer: @unchecked Sendable {
         lock.lock()
         if isCapturing {
             samples.append(contentsOf: slice)
-            if rms >= 0.018 {
+            if rms >= 0.022 {
                 heardSpeech = true
                 lastVoiceTime = now
             }
             if !didTriggerAutoStop {
-                if now.timeIntervalSince(captureStartTime) >= 60.0 {
+                let elapsed = now.timeIntervalSince(captureStartTime)
+                if elapsed >= 60.0 {
                     didTriggerAutoStop = true
                     shouldAutoStop = true
-                } else if autoSilenceStop && heardSpeech && now.timeIntervalSince(lastVoiceTime) >= 1.5 {
+                } else if autoSilenceStop && heardSpeech && now.timeIntervalSince(lastVoiceTime) >= 3.0 {
+                    didTriggerAutoStop = true
+                    shouldAutoStop = true
+                } else if autoSilenceStop && !heardSpeech && elapsed >= 5.0 {
                     didTriggerAutoStop = true
                     shouldAutoStop = true
                 }
@@ -139,9 +143,9 @@ private final class BackgroundAudioCaptureBuffer: @unchecked Sendable {
 /// Starts a single AVAudioEngine ONCE while in the foreground (iOS blocks kAUStartIO from background).
 /// - While idle: the input tap immediately returns without storing or processing any audio.
 /// - When BolKeyKeyboard sends a Darwin `start.<mode>` signal: flips capturing on with 0ms latency.
-/// - On `stop` or 1.5s trailing silence: stops capturing, transcribes locally with sherpa-onnx,
-///   publishes the transcript to SharedStore, and notifies BolKeyKeyboard (`state.ready`) for inline insertion.
-/// - Auto-sleeps after 10 minutes of inactivity to stop the engine and save battery.
+/// - On `stop` or 3s trailing silence (5s if no speech): stops capturing, transcribes locally with sherpa-onnx,
+///   publishes the transcript via LocalTranscriptServer & SharedStore, and notifies BolKeyKeyboard (`state.ready`).
+/// - Auto-sleeps after 15 seconds of inactivity to stop the engine and turn off the iOS mic indicator.
 @MainActor
 final class BackgroundDictationSession: ObservableObject {
     static let shared = BackgroundDictationSession()
@@ -149,38 +153,79 @@ final class BackgroundDictationSession: ObservableObject {
     @Published private(set) var isArmed = false
     @Published private(set) var isListening = false
     @Published private(set) var isTranscribing = false
+    @Published private(set) var armError: String?
 
     private let audioQueue = DispatchQueue(label: "com.bolkey.bg.audio", qos: .userInitiated)
     private let captureBuffer = BackgroundAudioCaptureBuffer()
 
+    private var isArming = false
     private var engine: AVAudioEngine?
     private var idleSleepTimer: Timer?
     private var currentMode: DictationMode = .pinglish
     private var observersInstalled = false
 
-    private let idleTimeoutSeconds: TimeInterval = 10 * 60 // 10 minutes
+    private let idleTimeoutSeconds: TimeInterval = 15 // 15 seconds idle auto-sleep
 
     private init() {
         installDarwinObservers()
+        installAudioSessionObservers()
+    }
+
+    private func installAudioSessionObservers() {
+        NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: AVAudioSession.sharedInstance(),
+            queue: .main
+        ) { [weak self] notification in
+            guard let info = notification.userInfo,
+                  let typeValue = info[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
+            if type == .began {
+                // Another app (e.g. another voice keyboard, call, or Siri) took the mic.
+                // Mark disarmed so keyboard pings won't falsely think the engine is still running.
+                Task { @MainActor [weak self] in
+                    self?.disarm()
+                }
+            }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.isArmed, self.engine?.isRunning != true else { return }
+                self.disarm()
+            }
+        }
     }
 
     func arm() {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return }
         if isArmed, engine?.isRunning == true {
+            armError = nil
             resetIdleTimer()
             DarwinBridge.post(.pong)
             return
         }
+        guard !isArming else { return }
+        isArming = true
+        armError = nil
 
         let buffer = captureBuffer
         audioQueue.async { [weak self] in
             do {
                 let session = AVAudioSession.sharedInstance()
-                try session.setCategory(
-                    .playAndRecord,
-                    mode: .default,
-                    options: [.mixWithOthers, .defaultToSpeaker, .allowBluetooth]
-                )
+                do {
+                    try session.setCategory(
+                        .playAndRecord,
+                        mode: .default,
+                        options: [.mixWithOthers, .defaultToSpeaker, .allowBluetooth]
+                    )
+                } catch {
+                    try session.setCategory(.record, mode: .default, options: [.mixWithOthers])
+                }
                 try session.setActive(true)
 
                 let freshEngine = AVAudioEngine()
@@ -206,6 +251,8 @@ final class BackgroundDictationSession: ObservableObject {
 
                 Task { @MainActor [weak self] in
                     guard let self else { return }
+                    self.isArming = false
+                    self.armError = nil
                     self.stopEngineOnly()
                     self.engine = freshEngine
                     self.isArmed = true
@@ -214,8 +261,11 @@ final class BackgroundDictationSession: ObservableObject {
                     DarwinBridge.post(.pong)
                 }
             } catch {
+                let message = error.localizedDescription
                 Task { @MainActor [weak self] in
+                    self?.isArming = false
                     self?.isArmed = false
+                    self?.armError = message
                 }
             }
         }
@@ -300,6 +350,13 @@ final class BackgroundDictationSession: ObservableObject {
                 self?.handleCancel()
             }
         }
+
+        DarwinBridge.observe(.disarm) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, !self.isListening, !self.isTranscribing else { return }
+                self.disarm()
+            }
+        }
     }
 
     private func handleStart(mode: DictationMode) {
@@ -357,7 +414,7 @@ final class BackgroundDictationSession: ObservableObject {
                     self?.resetIdleTimer()
                     if !res.text.isEmpty {
                         LocalTranscriptServer.shared.setPending(res.text)
-                        SharedStore.publishDictation(res.text, mirrorToPasteboard: false)
+                        SharedStore.publishDictation(res.text)
                         DarwinBridge.post(.stateReady)
                     } else {
                         DarwinBridge.post(.stateIdle)

@@ -68,5 +68,10 @@
     "name": "sihari_medial",
     "input": "ਕਿਸੇ ਦਿਨ ਮਿਲਦੇ ਹਾਂ",
     "expected": "kise din milde haan"
+  },
+  {
+    "name": "english_loanword_in_punjabi",
+    "input": "ਅਸੀਂ ਤਾ ਬਹੁਤ ਇਮਪ੍ਰੈੱਸ ਹੋ ਗਿਆ",
+    "expected": "asi ta bahut impress ho gya"
   }
 ]

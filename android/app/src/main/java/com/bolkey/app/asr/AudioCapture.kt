@@ -15,7 +15,8 @@ import kotlin.math.sqrt
 class AudioCapture(
     private val sampleRate: Int = 16_000,
     private val autoSilenceStop: Boolean = true,
-    private val silenceDurationMs: Long = 1_500L,
+    private val silenceDurationMs: Long = 3_000L,
+    private val noSpeechTimeoutMs: Long = 5_000L,
     private val maxDurationMs: Long = 60_000L,
 ) {
     private var audioRecord: AudioRecord? = null
@@ -67,7 +68,7 @@ class AudioCapture(
             val startMs = System.currentTimeMillis()
             var heardSpeech = false
             var lastVoiceMs = startMs
-            val speechThreshold = 0.018f
+            val speechThreshold = 0.022f
 
             while (active.get()) {
                 val read = recorder.read(shortBuf, 0, shortBuf.size)
@@ -101,6 +102,10 @@ class AudioCapture(
                     break
                 }
                 if (autoSilenceStop && heardSpeech && (now - lastVoiceMs) >= silenceDurationMs) {
+                    if (active.compareAndSet(true, false)) onAutoSilence()
+                    break
+                }
+                if (autoSilenceStop && !heardSpeech && elapsed >= noSpeechTimeoutMs) {
                     if (active.compareAndSet(true, false)) onAutoSilence()
                     break
                 }
