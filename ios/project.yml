@@ -40,12 +40,13 @@ targets:
           - "-lc++"
         HEADER_SEARCH_PATHS:
           - "$(inherited)"
+          - "$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/Headers"
           - "$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/ios-arm64/Headers"
           - "$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/ios-arm64_x86_64-simulator/Headers"
     dependencies:
       - framework: Frameworks/sherpa-onnx.xcframework
         embed: false
-      - framework: Frameworks/ios-onnxruntime.xcframework
+      - framework: Frameworks/onnxruntime.xcframework
         embed: false
       - sdk: AVFoundation.framework
       - sdk: Accelerate.framework
@@ -82,8 +83,8 @@ targets:
     sources:
       - path: Tests
       - path: Shared
-    resources:
       - path: ../shared/pinglish_test_vectors.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gurtejgill.bolkey.tests
