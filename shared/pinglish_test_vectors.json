@@ -1,0 +1,72 @@
+[
+  {
+    "name": "greeting_basic",
+    "input": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ",
+    "expected": "sat sri akal"
+  },
+  {
+    "name": "how_are_you",
+    "input": "ਕੀ ਹਾਲ ਹੈ ਵੀਰੇ?",
+    "expected": "ki haal hai veere?"
+  },
+  {
+    "name": "going_home",
+    "input": "ਮੈਂ ਅੱਜ ਸ਼ਾਮ ਨੂੰ ਘਰ ਆ ਰਿਹਾ ਹਾਂ।",
+    "expected": "main ajj shaam nu ghar aa reha haan."
+  },
+  {
+    "name": "code_switched_english_preserved",
+    "input": "ਮੈਂ office ਤੋਂ 5 ਵਜੇ free ਹੋ ਕੇ call ਕਰਦਾ ਹਾਂ।",
+    "expected": "main office ton 5 vaje free ho ke call karda haan."
+  },
+  {
+    "name": "addak_gemination",
+    "input": "ਪੱਕਾ ਕੱਲ੍ਹ ਮਿਲਦੇ ਹਾਂ",
+    "expected": "pakka kal milde haan"
+  },
+  {
+    "name": "tippi_nasalization",
+    "input": "ਮੇਰਾ ਪਿੰਡ ਪੰਜਾਬ ਵਿੱਚ ਹੈ",
+    "expected": "mera pind punjab vich hai"
+  },
+  {
+    "name": "labial_nasal_m",
+    "input": "ਕੰਮ ਲੰਬਾ ਹੈ",
+    "expected": "kamm lamba hai"
+  },
+  {
+    "name": "gurmukhi_digits",
+    "input": "ਮੈਨੂੰ ੧੦ ਮਿੰਟ ਲੱਗਣਗੇ",
+    "expected": "mainu 10 mint lagange"
+  },
+  {
+    "name": "pure_english_untouched",
+    "input": "Meet me at the coffee shop at 6pm!",
+    "expected": "Meet me at the coffee shop at 6pm!"
+  },
+  {
+    "name": "tea_and_food",
+    "input": "ਚਾਹ ਤੇ ਰੋਟੀ ਖਾ ਲਈ?",
+    "expected": "chaa te roti kha layi?"
+  },
+  {
+    "name": "questions_and_negation",
+    "input": "ਤੁਸੀਂ ਕਿੱਥੇ ਹੋ, ਮੈਨੂੰ ਪਤਾ ਨਹੀਂ",
+    "expected": "tusi kithe ho, mainu pata nahi"
+  },
+  {
+    "name": "pairin_conjuncts",
+    "input": "ਪ੍ਰੋਗਰਾਮ ਵਧੀਆ ਸੀ",
+    "expected": "program vadia si"
+  },
+  {
+    "name": "nukta_consonants",
+    "input": "ਜ਼ਰੂਰ ਫ਼ੋਨ ਕਰਿਓ",
+    "expected": "zaroor phone kario"
+  },
+  {
+    "name": "sihari_medial",
+    "input": "ਕਿਸੇ ਦਿਨ ਮਿਲਦੇ ਹਾਂ",
+    "expected": "kise din milde haan"
+  }
+]

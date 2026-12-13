@@ -1,0 +1,24 @@
+# Android
+android/.gradle/
+android/.idea/
+android/local.properties
+android/build/
+android/app/build/
+android/app/libs/*.aar
+android/keystore.properties
+*.apk
+*.aab
+
+# iOS
+ios/BolKey.xcodeproj/
+ios/Frameworks/
+ios/build/
+ios/DerivedData/
+*.ipa
+*.xcarchive
+*.xcuserstate
+
+# OS / Misc
+.DS_Store
+*.log
+*.swp

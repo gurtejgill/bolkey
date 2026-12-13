@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "runtime": "sherpa-onnx-1.12.34",
+  "models": [
+    {
+      "id": "punjabi-indicconformer",
+      "name": "Punjabi · IndicConformer",
+      "subtitle": "AI4Bharat 120M · Best accuracy for Eastern Punjabi (Pinglish & Gurmukhi)",
+      "badge": "Recommended",
+      "group": "punjabi",
+      "engine": "nemo_ctc",
+      "modes": ["pinglish", "punjabi_gurmukhi"],
+      "whisperLanguage": "",
+      "license": "MIT (AI4Bharat)",
+      "totalBytes": 197663153,
+      "files": [
+        {
+          "name": "model.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/pa/model.int8.onnx",
+          "sizeBytes": 197595548
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/tokens.txt",
+          "sizeBytes": 67605
+        }
+      ]
+    },
+    {
+      "id": "hinglish-swift",
+      "name": "Hinglish · Swift",
+      "subtitle": "Oriserve Whisper Base · Fast romanized Hinglish + Indian English",
+      "badge": "Recommended",
+      "group": "hinglish",
+      "engine": "whisper",
+      "modes": ["hinglish"],
+      "whisperLanguage": "hi",
+      "license": "Apache-2.0 (Oriserve)",
+      "totalBytes": 160719803,
+      "files": [
+        {
+          "name": "encoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/hi-hinglish-swift/encoder.int8.onnx",
+          "sizeBytes": 29122029
+        },
+        {
+          "name": "decoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/hi-hinglish-swift/decoder.int8.onnx",
+          "sizeBytes": 130781044
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/hi-hinglish-swift/tokens.txt",
+          "sizeBytes": 816730
+        }
+      ]
+    },
+    {
+      "id": "hinglish-apex",
+      "name": "Hinglish · Apex (Turbo)",
+      "subtitle": "Oriserve Whisper Large-v3 Turbo · Highest accuracy Hinglish",
+      "badge": "Best Quality",
+      "group": "hinglish",
+      "engine": "whisper",
+      "modes": ["hinglish"],
+      "whisperLanguage": "hi",
+      "license": "Apache-2.0 (Oriserve)",
+      "totalBytes": 1036686586,
+      "files": [
+        {
+          "name": "encoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/hi-hinglish-apex/encoder.int8.onnx",
+          "sizeBytes": 674716505
+        },
+        {
+          "name": "decoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/hi-hinglish-apex/decoder.int8.onnx",
+          "sizeBytes": 361153351
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/hi-hinglish-apex/tokens.txt",
+          "sizeBytes": 816730
+        }
+      ]
+    },
+    {
+      "id": "english-nemo",
+      "name": "English · Fast-Conformer",
+      "subtitle": "NVIDIA NeMo CTC int8 · Ultra-fast offline English",
+      "badge": "Recommended",
+      "group": "english",
+      "engine": "nemo_ctc",
+      "modes": ["english"],
+      "whisperLanguage": "",
+      "license": "CC-BY-4.0 (NVIDIA)",
+      "totalBytes": 174621490,
+      "files": [
+        {
+          "name": "model.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/en/model.int8.onnx",
+          "sizeBytes": 174610057
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/en/tokens.txt",
+          "sizeBytes": 11433
+        }
+      ]
+    },
+    {
+      "id": "whisper-multi-swift",
+      "name": "Multilingual · Whisper Small",
+      "subtitle": "OpenAI Whisper Small int8 · Code-switched Punjabi/English/Hindi",
+      "badge": "All-in-One",
+      "group": "multilingual",
+      "engine": "whisper",
+      "modes": ["pinglish", "punjabi_gurmukhi", "english"],
+      "whisperLanguage": "auto",
+      "license": "Apache-2.0 (OpenAI)",
+      "totalBytes": 375696267,
+      "files": [
+        {
+          "name": "encoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/whisper-multilingual-swift/encoder.int8.onnx",
+          "sizeBytes": 112445386
+        },
+        {
+          "name": "decoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/whisper-multilingual-swift/decoder.int8.onnx",
+          "sizeBytes": 262434151
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/whisper-multilingual-swift/tokens.txt",
+          "sizeBytes": 816730
+        }
+      ]
+    },
+    {
+      "id": "whisper-multi-apex",
+      "name": "Multilingual · Whisper Turbo",
+      "subtitle": "OpenAI Whisper Large-v3 Turbo · Best code-switched Punjabi + English",
+      "badge": "Pro",
+      "group": "multilingual",
+      "engine": "whisper",
+      "modes": ["pinglish", "punjabi_gurmukhi", "english"],
+      "whisperLanguage": "auto",
+      "license": "MIT (OpenAI)",
+      "totalBytes": 1036686094,
+      "files": [
+        {
+          "name": "encoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/whisper-multilingual-apex/encoder.int8.onnx",
+          "sizeBytes": 674716477
+        },
+        {
+          "name": "decoder.int8.onnx",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/whisper-multilingual-apex/decoder.int8.onnx",
+          "sizeBytes": 361152887
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/main/whisper-multilingual-apex/tokens.txt",
+          "sizeBytes": 816730
+        }
+      ]
+    }
+  ]
+}

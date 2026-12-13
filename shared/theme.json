@@ -1,0 +1,42 @@
+{
+  "name": "BolKey Warm Editorial Theme (Claude-inspired)",
+  "typography": {
+    "display": "Editorial Serif (Android: Typeface.SERIF, iOS: Font.Design.serif)",
+    "body": "Clean Sans (Android: sans-serif, iOS: SF Pro)",
+    "transcript": "Editorial Serif for calm, readable prose"
+  },
+  "light": {
+    "bgPrimary": "#FAF9F5",
+    "bgSurface": "#FFFFFF",
+    "bgSubtle": "#F2EFE7",
+    "border": "#E5E1D6",
+    "accent": "#C15F3C",
+    "accentSoft": "#F5E5DD",
+    "recording": "#C94A4A",
+    "processing": "#B87D2B",
+    "textPrimary": "#1F1E1C",
+    "textSecondary": "#68645C",
+    "textMuted": "#928D83",
+    "keyboardBg": "#ECE9E0",
+    "keyChar": "#FFFFFF",
+    "keyFunc": "#DDD9CE",
+    "keyPressed": "#D2CEC2"
+  },
+  "dark": {
+    "bgPrimary": "#191917",
+    "bgSurface": "#232320",
+    "bgSubtle": "#2B2A26",
+    "border": "#363530",
+    "accent": "#D97757",
+    "accentSoft": "#35241E",
+    "recording": "#E05A5A",
+    "processing": "#D69A42",
+    "textPrimary": "#EEEDE8",
+    "textSecondary": "#A8A49B",
+    "textMuted": "#7D7970",
+    "keyboardBg": "#191917",
+    "keyChar": "#2C2B27",
+    "keyFunc": "#21201D",
+    "keyPressed": "#3B3A34"
+  }
+}

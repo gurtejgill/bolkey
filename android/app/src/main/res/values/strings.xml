@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BolKey</string>
+    <string name="keyboard_name">BolKey Voice Keyboard</string>
+    <string name="subtype_pinglish">Pinglish · Hinglish · English</string>
+</resources>
