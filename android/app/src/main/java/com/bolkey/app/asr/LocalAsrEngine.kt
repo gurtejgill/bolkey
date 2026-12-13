@@ -3,6 +3,7 @@ package com.bolkey.app.asr
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.system.Os
 import com.bolkey.app.model.DictationMode
 import com.bolkey.app.model.ModelEngine
 import com.bolkey.app.model.ModelManager
@@ -33,6 +34,17 @@ object LocalAsrEngine {
 
     private const val SAMPLE_RATE = 16_000
     private const val IDLE_UNLOAD_MS = 5 * 60 * 1000L
+
+    init {
+        allowNewerOnnxOpset()
+    }
+
+    private fun allowNewerOnnxOpset() {
+        try {
+            Os.setenv("ALLOW_RELEASED_ONNX_OPSET_ONLY", "0", true)
+        } catch (_: Throwable) {
+        }
+    }
 
     private val mutex = Mutex()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -135,6 +147,7 @@ object LocalAsrEngine {
         spec: ModelSpec,
         whisperLang: String,
     ): OfflineRecognizer {
+        allowNewerOnnxOpset()
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
         val tokensPath = modelManager.fileFor(spec, "tokens.txt").absolutePath
 

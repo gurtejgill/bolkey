@@ -25,6 +25,8 @@ targets:
         CFBundleDisplayName: BolKey
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: BolKey uses your microphone for 100% on-device speech-to-text dictation. Audio never leaves your device.
+        UIBackgroundModes:
+          - audio
         CFBundleURLTypes:
           - CFBundleURLName: com.gurtejgill.bolkey
             CFBundleURLSchemes:
@@ -88,3 +90,21 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gurtejgill.bolkey.tests
+
+schemes:
+  BolKey:
+    build:
+      targets:
+        BolKey: all
+        BolKeyTests: [test]
+    test:
+      targets:
+        - BolKeyTests
+  BolKeyTests:
+    build:
+      targets:
+        BolKey: all
+        BolKeyTests: [test]
+    test:
+      targets:
+        - BolKeyTests

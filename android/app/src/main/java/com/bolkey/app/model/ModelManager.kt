@@ -82,7 +82,7 @@ class ModelManager(context: Context) {
 
             val conn = (URL(fileSpec.url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 20_000
-                readTimeout = 30_000
+                readTimeout = 60_000
                 instanceFollowRedirects = true
                 setRequestProperty("User-Agent", "BolKey-Android/1.0")
             }
@@ -94,7 +94,8 @@ class ModelManager(context: Context) {
                 }
 
                 var writtenThisFile = 0L
-                val buf = ByteArray(64 * 1024)
+                val buf = ByteArray(256 * 1024)
+                val fileStartMs = System.currentTimeMillis()
                 var lastReportMs = 0L
 
                 conn.inputStream.use { input ->
@@ -107,14 +108,17 @@ class ModelManager(context: Context) {
                             writtenThisFile += n
 
                             val now = System.currentTimeMillis()
-                            if (now - lastReportMs >= 120) {
+                            if (now - lastReportMs >= 150) {
                                 lastReportMs = now
                                 val overall = (completedPriorFiles + writtenThisFile).toFloat() / totalExpected
                                 val mbDone = (completedPriorFiles + writtenThisFile) / 1_000_000L
                                 val mbTotal = totalExpected / 1_000_000L
+                                val elapsedSec = ((now - fileStartMs).coerceAtLeast(100L)) / 1000.0
+                                val speedMBps = (writtenThisFile / 1_000_000.0) / elapsedSec
+                                val speedLabel = if (speedMBps >= 0.1) String.format(" · %.1f MB/s", speedMBps) else ""
                                 onProgress(
                                     overall.coerceIn(0f, 0.99f),
-                                    "Downloading (${index + 1}/${spec.files.size}) · $mbDone / $mbTotal MB",
+                                    "Downloading (${index + 1}/${spec.files.size}) · $mbDone / $mbTotal MB$speedLabel",
                                 )
                             }
                         }

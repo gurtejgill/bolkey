@@ -67,10 +67,12 @@ enum SharedStore {
         defaults.set(id, forKey: "\(keyModelPrefix)\(mode.rawValue)")
     }
 
-    static func publishDictation(_ text: String) {
+    static func publishDictation(_ text: String, mirrorToPasteboard: Bool = true) {
         defaults.set(text, forKey: keyPendingText)
         defaults.set(Date().timeIntervalSince1970, forKey: keyPendingTimestamp)
-        UIPasteboard.general.string = text
+        if mirrorToPasteboard {
+            UIPasteboard.general.string = text
+        }
     }
 
     /// Consumes a fresh dictation (< 90s old) written by the host app into App Group for automatic insertion.

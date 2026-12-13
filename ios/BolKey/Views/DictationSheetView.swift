@@ -13,7 +13,7 @@ struct DictationSheetView: View {
     @State private var status = "Starting mic…"
     @State private var rmsLevel: Float = 0
 
-    private let recorder = AudioRecorder()
+    @StateObject private var recorder = AudioRecorder()
 
     var body: some View {
         VStack(spacing: 22) {
@@ -83,7 +83,7 @@ struct DictationSheetView: View {
                     .cornerRadius(16)
                     .padding(.horizontal)
 
-                Text("Ready — swipe back to your app and BolKey will insert it automatically.")
+                Text("Ready — swipe back to your app. Next taps on 🎤 will dictate directly on the keyboard without leaving your app.")
                     .font(.caption)
                     .foregroundColor(BolKeyTheme.accent)
                     .multilineTextAlignment(.center)
@@ -117,8 +117,10 @@ struct DictationSheetView: View {
                     return
                 }
                 do {
+                    BackgroundDictationSession.shared.pauseForForegroundRecorder()
                     try recorder.start(
                         autoSilenceStop: SharedStore.autoSilenceStop,
+                        keepSessionActiveOnStop: false,
                         onLevel: { self.rmsLevel = $0 },
                         onAutoSilence: {
                             if self.isRecording { self.stopAndTranscribe() }
@@ -139,6 +141,7 @@ struct DictationSheetView: View {
         isRecording = false
         rmsLevel = 0
         let samples = recorder.stopAndCollect()
+        BackgroundDictationSession.shared.arm()
         guard let spec = modelManager.resolveInstalledModel(for: mode), samples.count >= 4_000 else {
             status = "Tap mic to speak"
             return

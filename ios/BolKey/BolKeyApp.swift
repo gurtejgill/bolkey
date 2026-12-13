@@ -6,6 +6,10 @@ struct BolKeyApp: App {
     @State private var activeMode: DictationMode = SharedStore.activeMode
     @State private var showKeyboardHandoff = false
 
+    init() {
+        setenv("ALLOW_RELEASED_ONNX_OPSET_ONLY", "0", 1)
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView(
@@ -13,6 +17,9 @@ struct BolKeyApp: App {
                 showKeyboardHandoff: $showKeyboardHandoff
             )
             .environmentObject(modelManager)
+            .onAppear {
+                BackgroundDictationSession.shared.arm()
+            }
             .onOpenURL { url in
                 guard url.scheme == "bolkey", url.host == "dictate" else { return }
                 if let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -23,6 +30,7 @@ struct BolKeyApp: App {
                 } else {
                     activeMode = SharedStore.activeMode
                 }
+                BackgroundDictationSession.shared.arm()
                 showKeyboardHandoff = true
             }
         }

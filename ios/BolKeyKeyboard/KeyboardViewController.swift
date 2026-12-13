@@ -6,6 +6,13 @@ import UIKit
 /// - 4 mode pills (Pinglish | ਪੰਜਾਬੀ | Hinglish | EN) + automatic insertion & 1-tap Undo
 final class KeyboardViewController: UIInputViewController {
 
+    private enum BgDictationState {
+        case idle
+        case connecting
+        case listening
+        case transcribing
+    }
+
     private var modeButtons: [DictationMode: UIButton] = [:]
     private var layoutToggleButton: UIButton!
     private var topMicButton: UIButton!
@@ -13,6 +20,12 @@ final class KeyboardViewController: UIInputViewController {
     private var insertBanner: UIButton!
     private var undoButton: UIButton!
     private var bodyContainer: UIView!
+    private var voiceOrbButton: UIButton?
+    private var voicePromptLabel: UILabel?
+
+    private var bgState: BgDictationState = .idle
+    private var pongTimeoutWork: DispatchWorkItem?
+    private var darwinTokens: [(UUID, DarwinBridge.Signal)] = []
 
     private var currentLayout: KeyboardLayout = SharedStore.keyboardLayout
     private var shiftState = 0
@@ -37,6 +50,14 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         buildUI()
+        installDarwinObservers()
+    }
+
+    deinit {
+        pongTimeoutWork?.cancel()
+        for (id, signal) in darwinTokens {
+            DarwinBridge.removeObserver(id: id, for: signal)
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -107,7 +128,8 @@ final class KeyboardViewController: UIInputViewController {
         let globe = UIButton(type: .system)
         globe.setImage(UIImage(systemName: "globe"), for: .normal)
         globe.tintColor = BolKeyTheme.uiTextSecondary
-        globe.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        globe.widthAnchor.constraint(equalToConstant: 30).isActive = true
+        globe.accessibilityLabel = "Next keyboard"
         globe.addTarget(self, action: #selector(nextKeyboardTapped), for: .touchUpInside)
 
         let pillsContainer = UIView()
@@ -115,6 +137,7 @@ final class KeyboardViewController: UIInputViewController {
         pillsContainer.layer.cornerRadius = 12
         pillsContainer.layer.borderWidth = 1
         pillsContainer.layer.borderColor = BolKeyTheme.uiBorder.cgColor
+        pillsContainer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let pills = UIStackView()
         pills.axis = .horizontal
@@ -133,6 +156,8 @@ final class KeyboardViewController: UIInputViewController {
             let btn = UIButton(type: .system)
             btn.setTitle(mode.shortLabel, for: .normal)
             btn.titleLabel?.font = .systemFont(ofSize: 11.5, weight: .medium)
+            btn.titleLabel?.adjustsFontSizeToFitWidth = true
+            btn.titleLabel?.minimumScaleFactor = 0.75
             btn.layer.cornerRadius = 9
             btn.heightAnchor.constraint(equalToConstant: 26).isActive = true
             btn.addAction(UIAction { [weak self] _ in
@@ -171,10 +196,23 @@ final class KeyboardViewController: UIInputViewController {
         topMicButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
         topMicButton.addTarget(self, action: #selector(startDictationTapped), for: .touchUpInside)
 
-        let bar = UIStackView(arrangedSubviews: [globe, pillsContainer, layoutToggleButton, topMicButton])
+        let dismissButton = UIButton(type: .system)
+        dismissButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
+        dismissButton.tintColor = BolKeyTheme.uiTextPrimary
+        dismissButton.backgroundColor = BolKeyTheme.uiKeyFunc
+        dismissButton.layer.cornerRadius = 12
+        dismissButton.layer.borderWidth = 1
+        dismissButton.layer.borderColor = BolKeyTheme.uiBorder.cgColor
+        dismissButton.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        dismissButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        dismissButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+        dismissButton.accessibilityLabel = "Hide keyboard"
+        dismissButton.addTarget(self, action: #selector(dismissKeyboardTapped), for: .touchUpInside)
+
+        let bar = UIStackView(arrangedSubviews: [globe, pillsContainer, layoutToggleButton, topMicButton, dismissButton])
         bar.axis = .horizontal
         bar.alignment = .center
-        bar.spacing = 5
+        bar.spacing = 4
         return bar
     }
 
@@ -212,6 +250,7 @@ final class KeyboardViewController: UIInputViewController {
         orb.translatesAutoresizingMaskIntoConstraints = false
         orb.addTarget(self, action: #selector(startDictationTapped), for: .touchUpInside)
         stage.addSubview(orb)
+        voiceOrbButton = orb
 
         let prompt = UILabel()
         prompt.text = "Tap to speak · \(SharedStore.activeMode.shortLabel)"
@@ -219,6 +258,8 @@ final class KeyboardViewController: UIInputViewController {
         prompt.textColor = BolKeyTheme.uiTextSecondary
         prompt.translatesAutoresizingMaskIntoConstraints = false
         stage.addSubview(prompt)
+        voicePromptLabel = prompt
+        syncDictationVisuals()
 
         NSLayoutConstraint.activate([
             orb.centerXAnchor.constraint(equalTo: stage.centerXAnchor),
@@ -452,10 +493,121 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func startDictationTapped() {
         haptic(.medium)
-        let mode = SharedStore.activeMode.rawValue
-        if let url = URL(string: "bolkey://dictate?mode=\(mode)") {
-            openContainingApp(url)
+        switch bgState {
+        case .listening:
+            bgState = .transcribing
+            syncDictationVisuals()
+            DarwinBridge.post(.stop)
+            return
+        case .connecting, .transcribing:
+            return
+        case .idle:
+            break
         }
+
+        // First ping the backgrounded BolKey host app. If it responds within 250ms,
+        // we dictate completely inline without ever leaving the user's current app.
+        bgState = .connecting
+        syncDictationVisuals()
+
+        pongTimeoutWork?.cancel()
+        let timeout = DispatchWorkItem { [weak self] in
+            guard let self, self.bgState == .connecting else { return }
+            self.bgState = .idle
+            self.syncDictationVisuals()
+            let mode = SharedStore.activeMode.rawValue
+            if let url = URL(string: "bolkey://dictate?mode=\(mode)") {
+                self.openContainingApp(url)
+            }
+        }
+        pongTimeoutWork = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: timeout)
+        DarwinBridge.post(.ping)
+    }
+
+    private func installDarwinObservers() {
+        darwinTokens.append((DarwinBridge.observe(.pong) { [weak self] in
+            guard let self, self.bgState == .connecting else { return }
+            self.pongTimeoutWork?.cancel()
+            self.pongTimeoutWork = nil
+            self.bgState = .listening
+            self.syncDictationVisuals()
+            DarwinBridge.post(.start(for: SharedStore.activeMode))
+        }, .pong))
+
+        darwinTokens.append((DarwinBridge.observe(.stateListening) { [weak self] in
+            guard let self else { return }
+            self.bgState = .listening
+            self.syncDictationVisuals()
+        }, .stateListening))
+
+        darwinTokens.append((DarwinBridge.observe(.stateTranscribing) { [weak self] in
+            guard let self else { return }
+            self.bgState = .transcribing
+            self.syncDictationVisuals()
+        }, .stateTranscribing))
+
+        darwinTokens.append((DarwinBridge.observe(.stateReady) { [weak self] in
+            guard let self else { return }
+            self.bgState = .idle
+            self.syncDictationVisuals()
+            if let text = SharedStore.consumeFreshAppGroupDictation(), !text.isEmpty {
+                self.haptic(.light)
+                self.insertWithSmartSpace(text)
+                self.insertBanner.isHidden = true
+                self.undoButton.isHidden = false
+                return
+            }
+            LocalTranscriptClient.fetchLatest { [weak self] text in
+                guard let self else { return }
+                if let text, !text.isEmpty {
+                    self.haptic(.light)
+                    self.insertWithSmartSpace(text)
+                    self.insertBanner.isHidden = true
+                    self.undoButton.isHidden = false
+                } else {
+                    self.refreshInsertBanner()
+                }
+            }
+        }, .stateReady))
+
+        darwinTokens.append((DarwinBridge.observe(.stateIdle) { [weak self] in
+            guard let self else { return }
+            self.pongTimeoutWork?.cancel()
+            self.bgState = .idle
+            self.syncDictationVisuals()
+        }, .stateIdle))
+    }
+
+    private func syncDictationVisuals() {
+        let color: UIColor
+        let iconName: String
+        let promptText: String
+
+        switch bgState {
+        case .idle:
+            color = BolKeyTheme.uiAccent
+            iconName = "mic.fill"
+            promptText = "Tap to speak · \(SharedStore.activeMode.shortLabel)"
+        case .connecting:
+            color = BolKeyTheme.uiProcessing
+            iconName = "mic.fill"
+            promptText = "Connecting…"
+        case .listening:
+            color = BolKeyTheme.uiRecording
+            iconName = "stop.fill"
+            promptText = "Listening in \(SharedStore.activeMode.shortLabel)… tap to finish"
+        case .transcribing:
+            color = BolKeyTheme.uiProcessing
+            iconName = "waveform"
+            promptText = "Transcribing offline…"
+        }
+
+        topMicButton?.backgroundColor = color
+        topMicButton?.setImage(UIImage(systemName: iconName), for: .normal)
+        voiceOrbButton?.backgroundColor = color
+        voiceOrbButton?.setImage(UIImage(systemName: iconName), for: .normal)
+        voicePromptLabel?.text = promptText
     }
 
     @objc private func insertPendingDictation() {
@@ -480,14 +632,27 @@ final class KeyboardViewController: UIInputViewController {
         advanceToNextInputMode()
     }
 
+    @objc private func dismissKeyboardTapped() {
+        haptic(.light)
+        dismissKeyboard()
+    }
+
     private func haptic(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
         guard SharedStore.hapticsEnabled else { return }
         UIImpactFeedbackGenerator(style: style).impactOccurred()
     }
 
     private func openContainingApp(_ url: URL) {
-        let selector = sel_registerName("openURL:")
         var responder: UIResponder? = self
+        while let r = responder {
+            if let application = r as? UIApplication {
+                application.open(url, options: [:], completionHandler: nil)
+                return
+            }
+            responder = r.next
+        }
+        let selector = sel_registerName("openURL:")
+        responder = self
         while let r = responder {
             if r.responds(to: selector) {
                 r.perform(selector, with: url)

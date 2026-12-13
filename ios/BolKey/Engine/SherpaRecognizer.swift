@@ -17,7 +17,11 @@ final class SherpaRecognizer {
     private var loadedKey: String?
     private var unloadWorkItem: DispatchWorkItem?
 
-    private init() {}
+    private init() {
+        // Allow ONNX models exported with newer opset headers (e.g. ai.onnx.ml opset 5)
+        // to load cleanly in the bundled sherpa-onnx / ONNX Runtime binary.
+        setenv("ALLOW_RELEASED_ONNX_OPSET_ONLY", "0", 1)
+    }
 
     func transcribe(
         spec: ModelSpec,
@@ -124,6 +128,7 @@ final class SherpaRecognizer {
         modelDir: URL,
         whisperLang: String
     ) -> OpaquePointer? {
+        setenv("ALLOW_RELEASED_ONNX_OPSET_ONLY", "0", 1)
         let tokensPath = modelDir.appendingPathComponent("tokens.txt").path
         let threads = Int32(min(max(ProcessInfo.processInfo.processorCount / 2, 2), 4))
 
@@ -135,7 +140,11 @@ final class SherpaRecognizer {
                     config.feat_config.feature_dim = 80
                     config.model_config.tokens = tokensC
                     config.model_config.num_threads = threads
+                    #if DEBUG
+                    config.model_config.debug = 1
+                    #else
                     config.model_config.debug = 0
+                    #endif
                     config.model_config.provider = providerC
                     config.decoding_method = decodingC
 

@@ -17,13 +17,14 @@ struct ContentView: View {
     @State private var isTranscribing = false
     @State private var rmsLevel: Float = 0
     @State private var statusText = ""
+    @FocusState private var isEditorFocused: Bool
 
     @State private var keyboardLayout = SharedStore.keyboardLayout
     @State private var voiceCommands = SharedStore.voiceCommandsEnabled
     @State private var autoSilence = SharedStore.autoSilenceStop
     @State private var hapticsEnabled = SharedStore.hapticsEnabled
 
-    private let recorder = AudioRecorder()
+    @StateObject private var recorder = AudioRecorder()
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -188,6 +189,7 @@ struct ContentView: View {
                             .foregroundColor(BolKeyTheme.textPrimary)
                             .frame(minHeight: 92)
                             .scrollContentBackground(.hidden)
+                            .focused($isEditorFocused)
                     }
 
                     Divider().overlay(BolKeyTheme.border)
@@ -197,6 +199,21 @@ struct ContentView: View {
                             .font(.caption)
                             .foregroundColor(BolKeyTheme.textMuted)
                         Spacer()
+                        if isEditorFocused {
+                            Button {
+                                isEditorFocused = false
+                            } label: {
+                                Image(systemName: "keyboard.chevron.compact.down")
+                                    .font(.caption.weight(.medium))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(BolKeyTheme.bgSubtle)
+                                    .foregroundColor(BolKeyTheme.accent)
+                                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(BolKeyTheme.border, lineWidth: 1))
+                                    .cornerRadius(8)
+                            }
+                        }
+
                         Button("Copy") {
                             UIPasteboard.general.string = text
                         }
@@ -230,7 +247,17 @@ struct ContentView: View {
             }
             .padding(20)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(BolKeyTheme.bgPrimary.ignoresSafeArea())
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    isEditorFocused = false
+                }
+                .foregroundColor(BolKeyTheme.accent)
+            }
+        }
     }
 
     private var waveformBars: some View {
@@ -551,8 +578,10 @@ struct ContentView: View {
                     return
                 }
                 do {
+                    BackgroundDictationSession.shared.pauseForForegroundRecorder()
                     try recorder.start(
                         autoSilenceStop: autoSilence,
+                        keepSessionActiveOnStop: false,
                         onLevel: { rms in
                             self.rmsLevel = rms
                         },
@@ -574,6 +603,7 @@ struct ContentView: View {
         isRecording = false
         rmsLevel = 0
         let samples = recorder.stopAndCollect()
+        BackgroundDictationSession.shared.arm()
         guard let spec = modelManager.resolveInstalledModel(for: activeMode), samples.count >= 4_000 else {
             updateIdleStatus()
             return

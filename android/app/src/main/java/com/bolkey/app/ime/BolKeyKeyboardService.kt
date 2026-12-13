@@ -189,7 +189,7 @@ class BolKeyKeyboardService : InputMethodService() {
                 haptic(this)
                 showKeyboardPicker()
             }
-            layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
         }
         bar.addView(globe)
 
@@ -260,9 +260,26 @@ class BolKeyKeyboardService : InputMethodService() {
                 haptic(this)
                 toggleDictation()
             }
-            layoutParams = LinearLayout.LayoutParams(dp(38), dp(34))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(34)).apply {
+                marginEnd = dp(4)
+            }
         }
         bar.addView(topMicButton)
+
+        val hideBtn = TextView(this).apply {
+            text = "⌄"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setTextColor(palette.textSecondary)
+            background = palette.rounded(palette.keyFunc, dp(14).toFloat(), palette.border, hairline())
+            contentDescription = "Hide keyboard"
+            layoutParams = LinearLayout.LayoutParams(dp(32), dp(34))
+            setOnClickListener {
+                haptic(this)
+                requestHideSelf(0)
+            }
+        }
+        bar.addView(hideBtn)
 
         return bar
     }

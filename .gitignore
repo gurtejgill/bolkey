@@ -11,6 +11,8 @@ android/keystore.properties
 
 # iOS
 ios/BolKey.xcodeproj/
+ios/BolKey/Info.plist
+ios/BolKeyKeyboard/Info.plist
 ios/Frameworks/
 ios/build/
 ios/DerivedData/
