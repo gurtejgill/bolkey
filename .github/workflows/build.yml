@@ -1,0 +1,82 @@
+name: Build BolKey (Android & iOS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Run unit tests and build Android APKs
+        working-directory: android
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
+
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolkey-android-apk
+          path: android/app/build/outputs/apk/**/*.apk
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Download sherpa-onnx iOS XCFrameworks
+        working-directory: ios
+        run: bash scripts/fetch_sherpa_ios.sh
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Run iOS Pinglish unit tests
+        working-directory: ios
+        run: |
+          SIM_ID=$(xcrun simctl list devices available iPhone | grep -m1 -oE '[0-9A-F-]{36}')
+          xcodebuild test \
+            -project BolKey.xcodeproj \
+            -scheme BolKeyTests \
+            -destination "id=${SIM_ID}" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build unsigned iOS app bundle & IPA (sideloadable via AltStore/SideStore)
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project BolKey.xcodeproj \
+            -scheme BolKey \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/BolKey.app build/Payload/
+          (cd build && zip -qr BolKey-unsigned.ipa Payload)
+
+      - name: Upload iOS unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolkey-ios-ipa
+          path: ios/build/BolKey-unsigned.ipa
